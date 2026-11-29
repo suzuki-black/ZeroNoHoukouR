@@ -5,11 +5,19 @@
 
 ## [Unreleased]
 
+## [0.4.10] - 2026-11-29
+**ポーズに入ったときの合図の音を足し、通しプレイの動画を撮る仕組み(showcase/)を入れた版**。
+
 ### 追加
 - **ポーズに入ったときの合図の音**。A5→E6→A6→C#7 と駆け上がり、C#7 と A6 を交互に鳴らしながら消えていく約 0.4 秒の PSG の音型
   (このゲームのために作ったもの)。鳴っている間だけベース(tone B)が休み、メロディと FM は鳴り続ける。
   演出の間に押して予約した場合は、受付の音のあと、実際に止まったところで鳴る。
   音の表と書込みは冷たいバンクに置き、常駐は tone B を空けるだけにした(常駐 +12B)。
+
+### 開発
+- **通しプレイの動画を撮るアダプタ**(`showcase/`)。ゲームをまたいで使う録画ツール TurboRShowcase から、
+  タイトルから 1〜5 面・最終面・エンディング・ネームエントリー・ランキングまでを、無敵なし・被弾 0 で通して録る。
+  openMSX の中で被弾したら巻き戻してやり直し、通しのリプレイを録画する。ROM には手を入れない。
 
 ## [0.4.9] - 2026-11-26
 **F1 でポーズできるようにし、エンディングの曲の出だしと、中ボス・撃沈の間に自機弾が消える件などを直した版**。
@@ -351,6 +359,12 @@
 - 3面・4面・5面の中ボス戦では衝撃波のゆがみが出ない（1面・2面では出る。どう揃えるかは未定）。
 - 5面の中ボス戦ではメガクラッシュを使えない（津波自体が拡大を使うため）。
 
+[Unreleased]: https://github.com/suzuki-black/ZeroNoHoukouR/compare/v0.4.10...HEAD
+[0.4.10]: https://github.com/suzuki-black/ZeroNoHoukouR/releases/tag/v0.4.10
+[0.4.9]: https://github.com/suzuki-black/ZeroNoHoukouR/releases/tag/v0.4.9
+[0.4.8]: https://github.com/suzuki-black/ZeroNoHoukouR/releases/tag/v0.4.8
+[0.4.7]: https://github.com/suzuki-black/ZeroNoHoukouR/releases/tag/v0.4.7
+[0.4.6]: https://github.com/suzuki-black/ZeroNoHoukouR/releases/tag/v0.4.6
 [0.4.5]: https://github.com/suzuki-black/ZeroNoHoukouR/releases/tag/v0.4.5
 [0.4.1]: https://github.com/suzuki-black/ZeroNoHoukouR/releases/tag/v0.4.1
 [0.4.0]: https://github.com/suzuki-black/ZeroNoHoukouR/releases/tag/v0.4.0
