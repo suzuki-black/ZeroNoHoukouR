@@ -6,6 +6,7 @@ set ::au_mb {}; set ::au_mb_t0 0; set ::au_mb_last -1; set ::au_mb_hp0 0; set ::
 set ::au_pwr {}; set ::au_pwr_prev 0; set ::au_crush_prev -1; set ::au_bombs {}; set ::au_sinks {}
 set ::au_prev_seq -1; set ::au_prev_dmode 0; set ::au_prev_loop 0; set ::au_prev_jam 0
 set ::au_edge_run 0; set ::au_floor_run 0; set ::au_scenes {}
+set ::au(shake_out) 0; set ::au(shake_frames) 0; set ::au(alert_shots) 0; array set ::au_so {}
 proc audit_frame {} {
     set sc [scene_now]
     if {[lindex $::au_scenes end] ne $sc} { lappend ::au_scenes $sc }
@@ -43,6 +44,27 @@ proc audit_frame {} {
     # 撃沈
     if {$::dmode && !$::au_prev_dmode} { lappend ::au_sinks "st[expr {$::st + 1}]@[format %.0f $t]" }
     set ::au_prev_dmode $::dmode
+    # 撃沈の揺れが「描いてある行」の上へはみ出たコマ(はみ出ると表示リングの古い絵が画面の一番上に覗く。2026-12-02)
+    # ★数えるのは揺れている間(dtimer > 0)だけ。揺れが終わったあとの各面の演出と結果画面は R#23 を 0 にするので、そこで数えると
+    #   毎回はみ出しに見えた(2〜5 面で 240 コマずつ。2026-12-02)
+    if {$::dmode && [rd8 [osym res dtimer]]} {
+        set lo [expr {([rds16 [sym drawn_top]] << 4) & 0xFF}]
+        set r23 [debug read {VDP regs} 23]; incr ::au(shake_frames)
+        if {(($r23 - $lo) & 0xFF) > 200} {
+            incr ::au(shake_out); set k "st[expr {$::st + 1}]"
+            if {![info exists ::au_so($k)]} { set ::au_so($k) 0; trs_log "AUDIT shake-out first $k r23=$r23 lo=$lo cam=$::cam top=[rds16 [sym drawn_top]]" }
+            incr ::au_so($k)
+        }
+    }
+    # 最終面の警報の間に出た自機の弾(背景に描くので警報の文字を削る。2026-12-02)
+    if {$::st == 5 && $::alert} {
+        set blk [rdblk [osym res pool] [expr {27 * 30}]]
+        for {set i 0} {$i < 30} {incr i} {
+            binary scan $blk @[expr {$i * 27}]cucu act ty
+            binary scan $blk @[expr {$i * 27 + 20}]cu team
+            if {$act && $ty == 2 && $team == 1} { incr ::au(alert_shots) }
+        }
+    }
     # 張り付き: 左右の端・下の端に 2 秒(60 コマ)続けて
     if {!$::dmode && ($::px <= 9 || $::px >= 239)} { incr ::au_edge_run } else { set ::au_edge_run 0 }
     if {$::au_edge_run == 60} { incr ::au(edge); trs_log "AUDIT edge-stick $sc x=$::px" }
@@ -68,5 +90,8 @@ proc audit_summary {} {
     trs_log "AUDIT CHECK bomb-each-stage1-4: [expr {[llength $nob] ? "NG missing=$nob" : "OK"}]"
     trs_log "AUDIT CHECK jammed-shown: [expr {$::au(jam) ? "OK" : "NG"}]"
     trs_log "AUDIT CHECK loop-shown: [expr {$::au(loops) ? "OK ($::au(loops))" : "NG"}]"
+    set so {}; foreach k [lsort [array names ::au_so]] { lappend so "$k=$::au_so($k)" }; trs_log "AUDIT shake-out: $so"
+    trs_log "AUDIT CHECK sink-shake-inside: [expr {$::au(shake_out) ? "NG ($::au(shake_out) frames)" : "OK"}] (揺れたコマ $::au(shake_frames))"
+    trs_log "AUDIT CHECK final-alert-no-shots: [expr {$::au(alert_shots) ? "NG ($::au(alert_shots))" : "OK"}]"
     trs_log "AUDIT CHECK ending-ranking: [expr {[lsearch $::au_scenes ranking] >= 0 ? "OK" : ([lsearch $::au_scenes ending] >= 0 ? "ending only" : "NG")}]"
 }

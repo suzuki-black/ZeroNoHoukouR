@@ -90,7 +90,7 @@ proc read_pool {} {
 #   中ボスの 1 面・4 面(hot_hb.c): 9B × 24 { qx qy(1/8 ドット) vx vy(1/8) on sx ry }。当たり: 四角の左上 x − 自機 x − 2 が 0..8
 #   戦艦の弾幕(ovl_curtain.c): CBul 8B × 64 { x y(1/16) vx vy(1/16) alive col }。当たり: 左上どうし ±6
 #   最終面: 位置情報(弾ではない。弾はエンティティを背景に描いている)
-#   5 面の P-61(ovl_bgbul.c): 0xBC00 に PB 9B × 48(hot_hb と同じ形)。当たり: 四角の中心と自機の中心が ±4
+#   5 面の P-61(ovl_bgbul.c): 0xBC00(ページ 2 の窓の RAM = セグメント 5)に PB 9B × 48(hot_hb と同じ形)。当たり: 四角の中心と自機の中心が ±4
 proc read_bg_bullets {} {
     if {$::mb == 1 && ($::st == 0 || $::st == 3)} {
         binary scan [rdblk 0xEC00 [expr {9 * 24}]] c* b
@@ -105,7 +105,10 @@ proc read_bg_bullets {} {
             }
         }
     } elseif {$::mb == 1 && $::st == 4} {
-        binary scan [rdblk 0xBC00 [expr {9 * 48}]] c* b
+        # ★0xBC00 はオーバレイの窓(ページ 2)の RAM。ゲームは処理の間だけ窓を RAM にするので、入力を読むコマに 0xBC00 を読むと
+        #   カートリッジの ROM が見え、48 発の弾に見えた(5 面の中ボスで 18 回以上やり直して止まった。2026-12-02)。
+        #   窓の RAM はマッパーのセグメント 5(ramexec.c の RAM_FREE_SEG2)なので、本体の RAM の通しの番地で読む
+        binary scan [rdphys [expr {5 * 0x4000 + 0xBC00 - 0x8000}] [expr {9 * 48}]] c* b
         for {set i 0} {$i < 48} {incr i} {
             set o [expr {$i * 9}]
             if {[lindex $b [expr {$o + 6}]] & 0xFF} {
