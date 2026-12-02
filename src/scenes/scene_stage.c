@@ -963,7 +963,10 @@ static u8 defeat_update(void) {
         done = sink_frame();            /* 揺れ/爆発/水没/スクロール/パレット。★炎の描き直しより先(沈んだ炎を表から外す) */
         ramx_use_cart();
     } else {
-        vdp_set_vscroll((u8)((s16)cam + (s16)(rnd() % 7) - 3));   /* 撃破の迫力: 縦±3px揺れ */
+        /* 撃破の迫力: 縦±3px揺れ。★描いてある行の内側で揺らす(vs_shake。1面の撃沈と同じ)。cam±3 をそのまま書いていた間は、
+           上へずれたコマで表示リングの描いていない行(前に描いた甲板の絵が残っている)が画面の一番上に 1〜3 行覗いた
+           (2〜5面の撃沈。通しプレイの動画で作者が指摘。2026-12-02) */
+        vdp_set_vscroll(vs_shake((s8)(rnd() % 7 - 3)));
         if ((dtimer & 1) == 0) ent_spawn_explosion((s16)(80 + (rnd() % 96)), (s16)(20 + (rnd() % 172)));
         if ((dtimer % 12) == 0) sfx(2, SFX_BOOM);
         done = (--dtimer == 0);

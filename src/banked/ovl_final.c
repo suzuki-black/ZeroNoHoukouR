@@ -305,6 +305,9 @@ u8 ovl_final_frame(void) {
     /* 前進: 1px/f。カメラが小さくなったら 512 巻き戻す(リング上の位置は同じ＝描き直しゼロ)。
        ★警報の間は止める(警報の文字は表示リングに描いてある) */
     if (!g_alert) cam--;
+    /* ★警報(敵大将発見)の間は撃たせない。弾は背景に描き、消すときに海の模様で塗り戻すので、警報の文字の上を自機の弾が通ると
+         文字が欠けた(作者の指摘。2026-12-02)。自機は発射の待ち(ftimer)が 0 のときだけ撃つので、毎フレーム 2 に保つ */
+    else { Entity *e = ent_pool(); u8 k; for (k = 0; k < ENT_MAX; k++, e++) if (e->active && e->type == ET_PLAYER) e->ftimer = 2; }
     if (cam < 64) { cam = (u16)(cam + 512); scroll_rebase(512); }
     scroll_to(cam);
 
