@@ -5,6 +5,9 @@
 
 ## [Unreleased]
 
+## [0.4.11] - 2026-12-29
+**2〜5 面の撃沈の頭で画面の一番上に古い絵がちらつく件と、「敵大将発見」の文字が自機の弾で欠ける件を直した版**。
+
 ### 修正
 - **2〜5 面の撃沈の頭(誘爆で画面が揺れる約 2.5 秒)に、画面の一番上に甲板の絵の帯が 1〜3 行ちらつく**。揺れの縦のずれを
   そのまま書いていたので、上へずれたコマで表示リングのまだ描いていない行(前に描いた絵が残っている)が覗いた。1 面と同じく、
@@ -366,7 +369,8 @@
 - 3面・4面・5面の中ボス戦では衝撃波のゆがみが出ない（1面・2面では出る。どう揃えるかは未定）。
 - 5面の中ボス戦ではメガクラッシュを使えない（津波自体が拡大を使うため）。
 
-[Unreleased]: https://github.com/suzuki-black/ZeroNoHoukouR/compare/v0.4.10...HEAD
+[Unreleased]: https://github.com/suzuki-black/ZeroNoHoukouR/compare/v0.4.11...HEAD
+[0.4.11]: https://github.com/suzuki-black/ZeroNoHoukouR/releases/tag/v0.4.11
 [0.4.10]: https://github.com/suzuki-black/ZeroNoHoukouR/releases/tag/v0.4.10
 [0.4.9]: https://github.com/suzuki-black/ZeroNoHoukouR/releases/tag/v0.4.9
 [0.4.8]: https://github.com/suzuki-black/ZeroNoHoukouR/releases/tag/v0.4.8
